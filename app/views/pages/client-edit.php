@@ -10,9 +10,9 @@
 $url = 'client-edit.php?id=' . (int) $client['id'];
 ?>
 <div class="bookings">
-    <section class="panel">
+    <section class="panel" aria-labelledby="details-heading">
         <header class="panel-header panel-header-row">
-            <h2><?= e($client['name']) ?></h2>
+            <h2 id="details-heading"><?= e($client['name']) ?></h2>
             <a class="btn btn-secondary btn-small" href="clients.php">Back to clients</a>
         </header>
         <form method="post" action="<?= e($url) ?>" class="form panel-body" data-once>
@@ -24,9 +24,9 @@ $url = 'client-edit.php?id=' . (int) $client['id'];
         </form>
     </section>
 
-    <section class="panel panel-danger">
+    <section class="panel panel-danger" aria-labelledby="delete-heading">
         <header class="panel-header">
-            <h2>Delete client</h2>
+            <h2 id="delete-heading">Delete client</h2>
             <p class="muted">Also deletes every appointment for this client. This cannot be undone.</p>
         </header>
         <form method="post" action="<?= e($url) ?>" class="form panel-body" data-once

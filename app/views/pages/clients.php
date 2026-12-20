@@ -36,7 +36,7 @@
                                 <td><?= e($client['email'] ?: '—') ?></td>
                                 <td class="cell-right"><?= e($client['appointment_count']) ?></td>
                                 <td class="cell-right">
-                                    <a class="btn btn-secondary btn-small" href="client-edit.php?id=<?= e($client['id']) ?>">Edit</a>
+                                    <a class="btn btn-secondary btn-small" href="client-edit.php?id=<?= e($client['id']) ?>"><?php /* The hidden words tell screen reader users which one. */ ?>Edit<span class="visually-hidden"> <?= e($client['name']) ?></span></a>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
