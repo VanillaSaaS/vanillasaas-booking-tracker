@@ -1,32 +1,37 @@
 <?php
 /**
  * =============================================================================
- *  app/config.local.example.php — SETTINGS FOR THE LIVE DEMO SERVER
+ *  app/config.local.example.php — TEMPLATE FOR YOUR PRIVATE OVERRIDES
  * =============================================================================
- *  Copy to app/config.local.php on the server and set your demo's address.
- *  Never commit config.local.php.
+ *
+ *  1. Copy this file to `app/config.local.php`.
+ *  2. Keep only the keys you need to change.
+ *  3. Never commit config.local.php (it's in .gitignore).
+ *
+ *  Values here are deep-merged over app/config.php, so nested keys you leave
+ *  out keep their defaults.
  * =============================================================================
  */
 
 return [
     'app' => [
-        // 'production' hides error details from visitors.
         'env' => 'production',
-        // Required in production. No trailing slash.
-        'url' => 'https://demo.your-domain.com',
+        'url' => 'https://your-domain.com',
     ],
 
-    // Demo mode is OFF in app/config.php. This turns it on for the demo
-    // server only: the Try-the-demo button, the banner, and permission for
-    // bin/demo-reset.php to wipe the database. Never on a site with real users.
-    'demo' => [
-        'enabled' => true,
+    'db' => [
+        'driver' => 'mysql',
+        'mysql'  => [
+            'host' => 'localhost',
+            'name' => 'your_database',
+            'user' => 'your_db_user',
+            'pass' => 'a-long-random-password',
+        ],
     ],
 
-    // Leave mail on 'log' for a public demo: nothing is ever sent, so the
-    // reset form can't be used to email strangers. (This is the default in
-    // app/config.php; it's repeated here so nobody "fixes" it by accident.)
     'mail' => [
-        'driver' => 'log',
+        'driver'    => 'mail',
+        'from'      => 'no-reply@your-domain.com',
+        'from_name' => 'Your App',
     ],
 ];

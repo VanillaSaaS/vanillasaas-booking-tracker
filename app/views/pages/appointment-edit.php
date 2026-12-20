@@ -6,9 +6,9 @@
 $url = 'appointment-edit.php?id=' . (int) $id;
 ?>
 <div class="bookings">
-    <section class="panel">
+    <section class="panel" aria-labelledby="details-heading">
         <header class="panel-header panel-header-row">
-            <h2>Appointment details</h2>
+            <h2 id="details-heading">Appointment details</h2>
             <a class="btn btn-secondary btn-small" href="appointments.php">Back to appointments</a>
         </header>
         <form method="post" action="<?= e($url) ?>" class="form panel-body" data-once>
@@ -20,9 +20,9 @@ $url = 'appointment-edit.php?id=' . (int) $id;
         </form>
     </section>
 
-    <section class="panel panel-danger">
+    <section class="panel panel-danger" aria-labelledby="delete-heading">
         <header class="panel-header">
-            <h2>Delete appointment</h2>
+            <h2 id="delete-heading">Delete appointment</h2>
             <p class="muted">To keep a record, set the status to Cancelled instead.</p>
         </header>
         <form method="post" action="<?= e($url) ?>" class="form panel-body" data-once

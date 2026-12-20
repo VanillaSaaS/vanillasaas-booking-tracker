@@ -2,7 +2,7 @@
 
 An example app built on VanillaSaaS Core: a booking tracker for someone who works for themselves. Clients, appointments, and a dashboard with three numbers.
 
-Run it with one command. It contains VanillaSaaS Core 1.0.2, so there is nothing else to download.
+Run it with one command. It contains VanillaSaaS Core 1.2.0, so there is nothing else to download. `CHANGELOG-TRACKER.md` lists what changed in each release of this app.
 
 It exists for two reasons: to show what Core looks like with a real feature on top, and to prove that you can add one without editing Core. Read it, run it, or start your own app from it. Core and this example are both free and open source under the MIT licence. `README-CORE.md` is Core's own README, unchanged.
 
@@ -25,7 +25,7 @@ Nothing in `app/lib/` or `app/bootstrap.php` was edited. Everything below is in 
 | Clients and appointments tables                                    | `database/migrations/{sqlite,mysql}/app-001-bookings.sql`                               |
 | Booking functions (queries, validation, money and date converters) | `app/custom/bookings.php`                                                               |
 | Four pages                                                         | `public/clients.php`, `client-edit.php`, `appointments.php`, `appointment-edit.php`     |
-| Templates                                                          | `app/views/pages/` (4 new, dashboard and home rewritten), `app/views/partials/` (3 new) |
+| Templates                                                          | `app/views/pages/` (4 new, dashboard and home rewritten), `app/views/partials/` (4 new) |
 | Sidebar links and icons                                            | `app/views/layouts/app.php`                                                             |
 | Settings: app name, timezone                                       | `app/config.php`                                                                        |
 | A few styles                                                       | section 8 at the end of `public/assets/css/app.css`                                     |
@@ -34,9 +34,9 @@ The pattern behind it (a table with `user_id`, functions that always filter by i
 
 ## Starting your own app from it
 
-Change `app.name` in `app/config.php`, then follow the going-live checklist in `README-CORE.md`. Set a real mail driver so password resets are delivered.
+Change `app.name` in `app/config.php`, then follow the going-live checklist in `README-CORE.md`. Set a real mail driver so password resets are delivered, and leave demo mode off.
 
-You can delete demo mode (next section) if you'll never use it: `app/custom/demo.php` and its `require` line in `app/custom.php`, `public/demo-login.php`, `bin/demo-reset.php`, the two `demo-*` files in `app/views/partials/` and the lines that include them in the layouts, the home page and the sign-in page, the `demo_enabled()` check in `public/forgot-password.php`, and the `demo` block in `app/config.php`. Left alone, it does nothing.
+You can delete demo mode (next section) if you'll never use it: `app/custom/demo.php` and its `require` line in `app/custom.php`, `public/demo-login.php`, `bin/demo-reset.php`, the two `demo-*` files in `app/views/partials/` and the lines that include them in the layouts, the home page and the sign-in page, the two `demo_enabled()` checks in `public/forgot-password.php`, the `$throwaway` parts of `app/views/pages/settings.php`, the `demo` block in `app/config.php`, and `app/config.demo.example.php`. Left alone, it does nothing.
 
 ## Demo mode (off by default)
 
@@ -51,11 +51,11 @@ With it on, a **Try the demo** button appears and a banner says the visitor is i
 
 A public demo invites three kinds of trouble. Each has one answer in the code.
 
-**Vandalism.** If visitors shared one demo account, anything one person typed would be shown to the next. So each press of **Try the demo** creates a private throwaway account (`visitor-xxxx@demo.invalid`) with its own sample clients and appointments. Nobody sees anyone else's data, and nothing needs locking: visitors can change the password or delete the account and only affect themselves. Ten demo sessions per hour per IP address stops a script filling the database.
+**Vandalism.** If visitors shared one demo account, anything one person typed would be shown to the next. So each press of **Try the demo** creates a private throwaway account (`visitor-xxxx@demo.invalid`) with its own sample clients and appointments. Nobody sees anyone else's data, and nothing needs locking: visitors can change or delete anything in it and only affect themselves. The account's password is random and never shown, so Settings leaves out the parts that need it. Ten demo sessions per hour per IP address stops a script filling the database.
 
-**Spam.** Mail stays on the `log` driver, so the app never sends email. Without this, anyone could use the password-reset form to send messages to strangers from your domain. The reset page says plainly that no email is sent.
+**Spam.** Mail stays on the `log` driver, so the app never sends email. If it's set to anything else, the password-reset form does nothing in demo mode. Without this, anyone could use the password-reset form to send messages to strangers from your domain. The reset page says plainly that no email is sent.
 
-**Clutter and personal data.** `bin/demo-reset.php` deletes every account and everything belonging to it, clears the rate limits, signs everyone out and empties the mail log. Run it nightly. It refuses to run unless demo mode is on, so it can't wipe a real site by mistake.
+**Clutter and personal data.** `bin/demo-reset.php` deletes every account and everything belonging to it, clears the rate limits, signs everyone out and empties the mail log. With SQLite it also rebuilds the database file, so deleted names can't be read from it. Run it nightly. It refuses to run unless demo mode is on, so it can't wipe a real site by mistake.
 
 Normal sign-up stays open in demo mode, because the sign-up flow is part of what's being shown.
 
@@ -67,7 +67,7 @@ For showing your own app to a prospective client, or running a demo like the one
 
 1. **Create the subdomain** (for example `demo.your-domain.com`) and set its document root to this project's `public` folder. If the host won't let you choose, upload the whole project into the subdomain's folder; the root `.htaccess` routes requests into `public`.
 2. **Upload everything** except `storage/database/*`, `storage/logs/*` and `storage/sessions/*`.
-3. **Create `app/config.local.php`** from `app/config.local.example.php`. It turns demo mode on and keeps mail on `log`; set `url` to the demo's address.
+3. **Create `app/config.local.php`** from `app/config.demo.example.php` (not `config.local.example.php`, which is for a real site). It turns demo mode on and keeps mail on `log`; set `url` to the demo's address.
 4. **Turn on HTTPS** for the subdomain (free with Let's Encrypt on most hosts).
 5. **Make `storage/` writable** by the web server. SQLite creates its database there on the first visit. There is no database to set up.
 6. **Schedule the wipe.** cPanel → Cron Jobs, once a day:

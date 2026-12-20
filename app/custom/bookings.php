@@ -32,11 +32,18 @@ const APPOINTMENT_STATUSES = [
 /** Lengths offered in the "Duration" dropdown, in minutes. */
 const APPOINTMENT_DURATIONS = [15, 30, 45, 60, 90, 120, 180];
 
+/** How many rows the two lists on the appointments page show at a time. */
+const UPCOMING_PER_PAGE = 100;
+const HISTORY_PER_PAGE  = 50;
+
 // -----------------------------------------------------------------------------
 // Clients
 // -----------------------------------------------------------------------------
 
-/** Every client of this user, A–Z, with how many appointments each has. */
+/**
+ * Every client of this user, A–Z, with how many appointments each has.
+ * LOWER() because SQLite would otherwise put every capital before "a".
+ */
 function client_all(int $userId): array
 {
     return db_all(
@@ -45,7 +52,7 @@ function client_all(int $userId): array
            LEFT JOIN appointments a ON a.client_id = c.id
           WHERE c.user_id = ?
           GROUP BY c.id
-          ORDER BY c.name',
+          ORDER BY LOWER(c.name), c.name',
         [$userId]
     );
 }
@@ -66,11 +73,12 @@ function client_validate(): array
         'name'  => input('name'),
         'phone' => input('phone'),
         'email' => strtolower(input('email')),
-        'notes' => input('notes'),
+        'notes' => notes_input(),
     ];
 
     $errors = array_filter([
-        'name'  => validate_name($clean['name']),
+        // Core's message for an empty name is "Enter your name", meant for sign-up.
+        'name'  => $clean['name'] === '' ? "Enter the client's name." : validate_name($clean['name']),
         'phone' => str_length($clean['phone']) > 30 ? 'Phone number must be 30 characters or fewer.' : null,
         // Email is optional here, so only check it when something was typed.
         'email' => $clean['email'] !== '' ? validate_email($clean['email']) : null,
@@ -119,8 +127,20 @@ function appointment_find(int $id, int $userId): ?array
     );
 }
 
-/** Scheduled appointments from now on, soonest first. */
-function appointment_upcoming(int $userId, int $limit = 100): array
+/**
+ * The SQL for "when this appointment ends". SQLite and MySQL add minutes to a
+ * date differently. It's fixed text chosen here, with nothing from a visitor
+ * in it, so it's safe to join into a query.
+ */
+function appointment_ends_sql(): string
+{
+    return config('db.driver') === 'mysql'
+        ? 'DATE_ADD(a.starts_at, INTERVAL a.duration_minutes MINUTE)'
+        : "datetime(a.starts_at, '+' || a.duration_minutes || ' minutes')";
+}
+
+/** Scheduled appointments that haven't ended yet, soonest first. */
+function appointment_upcoming(int $userId, int $limit = UPCOMING_PER_PAGE, int $offset = 0): array
 {
     // LIMIT can't be a ? placeholder on every database, so we cast to int
     // ourselves. (int) guarantees nothing but a number reaches the SQL.
@@ -128,23 +148,23 @@ function appointment_upcoming(int $userId, int $limit = 100): array
         'SELECT a.*, c.name AS client_name
            FROM appointments a
            JOIN clients c ON c.id = a.client_id
-          WHERE a.user_id = ? AND a.status = ? AND a.starts_at >= ?
-          ORDER BY a.starts_at
-          LIMIT ' . (int) $limit,
+          WHERE a.user_id = ? AND a.status = ? AND ' . appointment_ends_sql() . ' > ?
+          ORDER BY a.starts_at, a.id
+          LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset,
         [$userId, 'scheduled', now_utc()]
     );
 }
 
 /** Everything that is finished, cancelled or in the past, newest first. */
-function appointment_history(int $userId, int $limit = 50): array
+function appointment_history(int $userId, int $limit = HISTORY_PER_PAGE, int $offset = 0): array
 {
     return db_all(
         'SELECT a.*, c.name AS client_name
            FROM appointments a
            JOIN clients c ON c.id = a.client_id
-          WHERE a.user_id = ? AND (a.status <> ? OR a.starts_at < ?)
-          ORDER BY a.starts_at DESC
-          LIMIT ' . (int) $limit,
+          WHERE a.user_id = ? AND (a.status <> ? OR ' . appointment_ends_sql() . ' <= ?)
+          ORDER BY a.starts_at DESC, a.id DESC
+          LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset,
         [$userId, 'scheduled', now_utc()]
     );
 }
@@ -187,7 +207,7 @@ function appointment_validate(int $userId, bool $withStatus = false): array
         $errors['price'] = 'Enter a price like 45 or 45.50, up to 10,000.';
     }
 
-    $notes = input('notes');
+    $notes = notes_input();
     if (str_length($notes) > 1000) {
         $errors['notes'] = 'Notes must be 1,000 characters or fewer.';
     }
@@ -256,8 +276,8 @@ function booking_stats(int $userId): array
     );
     $clients = db_one('SELECT COUNT(*) AS n FROM clients WHERE user_id = ?', [$userId]);
     $earned  = db_one(
-        'SELECT COALESCE(SUM(price_pence), 0) AS pence FROM appointments WHERE user_id = ? AND status = ? AND starts_at >= ?',
-        [$userId, 'completed', $monthAgo]
+        'SELECT COALESCE(SUM(price_pence), 0) AS pence FROM appointments WHERE user_id = ? AND status = ? AND starts_at BETWEEN ? AND ?',
+        [$userId, 'completed', $monthAgo, $now]
     );
 
     return [
@@ -270,6 +290,22 @@ function booking_stats(int $userId): array
 // -----------------------------------------------------------------------------
 // Small converters: form text <-> database values
 // -----------------------------------------------------------------------------
+
+/**
+ * Read the notes box. Browsers send a line break as two characters (\r\n) but
+ * count it as one towards maxlength, so make it one before we count too.
+ */
+function notes_input(): string
+{
+    return str_replace("\r\n", "\n", input('notes'));
+}
+
+/** "Mon 21 Dec, 10:00", with the year added when it isn't this year. */
+function appointment_when(string $utc): string
+{
+    $thisYear = format_date($utc, 'Y') === format_date(now_utc(), 'Y');
+    return format_date($utc, $thisYear ? 'D j M, H:i' : 'D j M Y, H:i');
+}
 
 /**
  * A <input type="datetime-local"> sends "2026-10-14T09:30" in the user's own
@@ -296,7 +332,7 @@ function utc_to_local_input(?string $utc): string
 }
 
 /**
- * "45", "45.5" or "45.50" → 4500, 4550, 4550. Null if it isn't a sensible
+ * "45", "45.5" or "1,200.50" → 4500, 4550, 120050. Null if it isn't a sensible
  * price. We work on the text, not on floats, so no rounding can creep in.
  */
 function pounds_to_pence(string $value): ?int
@@ -304,6 +340,11 @@ function pounds_to_pence(string $value): ?int
     $value = ltrim($value, '£ ');
     if ($value === '') {
         return 0;
+    }
+    // Drop commas only where they separate thousands. "45,50" stays as it is
+    // and is refused below, rather than quietly becoming £4,550.
+    if (preg_match('/^\d{1,3}(,\d{3})+(\.|$)/', $value)) {
+        $value = str_replace(',', '', $value);
     }
     if (!preg_match('/^(\d{1,5})(?:\.(\d{1,2}))?$/', $value, $m)) {
         return null;
@@ -337,6 +378,13 @@ function status_badge(string $status): string
 {
     [$label, $class] = APPOINTMENT_STATUSES[$status] ?? [ucfirst($status), ''];
     return '<span class="badge ' . e($class) . '">' . e($label) . '</span>';
+}
+
+/** Read a page number such as ?history=2. Anything that isn't one means page 1. */
+function page_from_query(string $key): int
+{
+    $page = query($key);
+    return ctype_digit($page) ? max(1, min((int) $page, 100_000)) : 1;
 }
 
 /** Read ?id= as a positive whole number, or stop with a 404. */

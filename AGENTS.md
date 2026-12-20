@@ -39,7 +39,7 @@ Copy `public/dashboard.php` or `public/settings.php`:
 
 ## Helpers available
 
-`config('a.b')`, `e($v)`, `input($k, trim: false)`, `query($k)`, `redirect($to)`, `view()`, `partial()`, `abort($code, $msg)`, `flash($type, $msg)`, `db_one($sql, $params)`, `db_all()`, `db_run()`, `db_transaction(fn)`, `now_utc()`, `format_date()`, `auth_user()`, `auth_id()`, `require_auth()`, `csrf_field()`, `csrf_verify()`, `throttle_key()`, `throttle_too_many()`, `throttle_hit()`, `throttle_clear()`, `validate_email()`, `validate_name()`, `validate_password()`, `password_make()`, `mail_send($to, $subject, $body)`, `base_url()`, `field_error($errors, 'field')`, `field_attrs($errors, 'field')`, `log_message()`.
+`config('a.b')`, `e($v)`, `input($k, trim: false)`, `query($k)`, `redirect($to)`, `view()`, `partial()`, `abort($code, $msg)`, `flash($type, $msg)`, `db_one($sql, $params)`, `db_all()`, `db_run()`, `db_transaction(fn)`, `now_utc()`, `format_date()`, `auth_user()`, `auth_id()`, `require_auth()`, `csrf_field()`, `csrf_verify()`, `throttle_key()`, `throttle_too_many()`, `throttle_hit()`, `throttle_clear()`, `validate_email()`, `validate_name()`, `validate_password()`, `password_make()`, `mail_send($to, $subject, $body)`, `base_url()`, `asset_url('assets/js/file.js')` (use it for every CSS and JavaScript link, so changes reach visitors straight away), `field_error($errors, 'field')`, `field_attrs($errors, 'field')` (add the id of the field's hint as a third argument if it has one), `log_message()`.
 
 Read the function in `app/lib/` before using it. Don't guess its signature.
 
@@ -50,12 +50,14 @@ Read the function in `app/lib/` before using it. Don't guess its signature.
 - **Output:** every echoed value goes through `e()`.
 - **Forms:** every POST form contains `<?= csrf_field() ?>`; every POST handler calls `csrf_verify()`.
 - **No inline JavaScript or CSS:** no `<script>` blocks, no `onclick=""` or other `on*` attributes, no `style=""`. The Content-Security-Policy blocks them silently. JavaScript goes in `public/assets/js/`, CSS in `public/assets/css/app.css` using the existing variables and classes.
+- **Never put data into `innerHTML`**, `outerHTML` or `insertAdjacentHTML()`. Build elements with `createElement()` and set `textContent`. With `security.trusted_types` on in `app/config.php`, the browser refuses them.
 - **Dates:** generate with `now_utc()`, store as `Y-m-d H:i:s` in UTC.
 - **Database changes are migrations.** A new file in BOTH `database/migrations/sqlite/` and `database/migrations/mysql/`, same name, `app-NNN-description.sql`, numbered after the last one. User-owned tables get `user_id` with a foreign key `ON DELETE CASCADE`. Never edit a migration that has already run: write a new one.
   - SQLite applies new migration files by itself, on the next request that uses the database.
   - MySQL needs `php bin/install.php`, or the file imported in phpMyAdmin.
 - **New functions** go in `app/custom.php` or a file it requires, never in `app/lib/`. To change Core's behaviour, write a new function that wraps Core's. Code that must run on every request goes in `app_boot()` in `app/custom.php`.
 - **No dependencies:** no Composer packages, no npm, no frameworks, no CDN scripts. Use PHP's standard library (PDO, curl, hash, random_bytes, sodium) and browser-native JavaScript.
+- **Agent tooling is not a dependency.** Running `npx modern-web-guidance` to look up guidance is allowed: it adds nothing to the project (no package.json, no node_modules, no lockfile). It's optional and needs Node.js on the developer's computer. Ask before running it, like any command.
 - **Comments** follow the existing files: explain why, not just what.
 
 ## How to work
@@ -75,7 +77,7 @@ When asked to review code, or before calling a feature finished, check for and q
 2. reads or writes user-owned rows without `AND user_id = ?`
 3. echoes a value without `e()`
 4. has a POST form without `csrf_field()` or a handler without `csrf_verify()`
-5. uses inline JavaScript, `on*` attributes or `style=""`
+5. uses inline JavaScript, `on*` attributes or `style=""`, or puts data into `innerHTML`
 6. adds a dependency, framework or build step
 7. edits a schema file, edits a migration that has run, or writes a migration for one driver but not the other
 8. edits anything in `app/lib/` or `app/bootstrap.php`
@@ -91,4 +93,5 @@ Booking Tracker: an example app on Core for a sole trader. Clients, appointments
 - Functions: `app/custom/bookings.php` (clients and appointments, money and date converters).
 - Pages: `public/clients.php`, `client-edit.php`, `appointments.php`, `appointment-edit.php`.
 - Tables: `app-001-bookings.sql`. The next migration is `app-002-...`.
+- Releases: `CHANGELOG-TRACKER.md`. `VERSION` and `CHANGELOG.md` belong to Core.
 - Demo mode: `app/custom/demo.php`, `public/demo-login.php`, `bin/demo-reset.php` and the `demo` block in `app/config.php`. It's off by default and only for running a public demo. Don't build features on it; `README.md` lists how to remove it.

@@ -18,7 +18,8 @@
  *
  *  2. Spam. A password-reset form that emails any address typed into it can
  *     be used to pester strangers, and gets your domain blacklisted.
- *     → Mail stays on the 'log' driver, so nothing is ever sent.
+ *     → Mail stays on the 'log' driver. With any other driver, the reset form
+ *       does nothing in demo mode (see public/forgot-password.php).
  *
  *  3. Clutter and personal data. Throwaway accounts pile up, and people type
  *     real names into demos.
@@ -133,5 +134,30 @@ function demo_reset(): int
     }
     @file_put_contents(STORAGE_PATH . '/logs/mail.log', '');
 
+    demo_erase_deleted_data();
+
     return $removed;
+}
+
+/**
+ * SQLite leaves deleted rows readable inside its file until the space is used
+ * again. VACUUM rebuilds the file without them, and the checkpoint empties the
+ * -wal file that sits beside it. MySQL manages its own files: nothing to do.
+ */
+function demo_erase_deleted_data(): void
+{
+    if (config('db.driver') === 'mysql') {
+        return;
+    }
+    try {
+        db()->exec('VACUUM');
+        $busy = (int) db()->query('PRAGMA wal_checkpoint(TRUNCATE)')->fetchColumn();
+    } catch (PDOException) {
+        $busy = 1;
+    }
+    // Only happens if someone is using the demo at that moment. The accounts
+    // are gone either way, and the next night's run clears the rest.
+    if ($busy) {
+        log_message('warning', 'Demo reset: the database was busy, so deleted rows may stay in the file until the next reset');
+    }
 }

@@ -54,7 +54,7 @@
 
     <div class="field">
         <label for="price">Price (£)</label>
-        <input id="price" name="price" type="text" inputmode="decimal" maxlength="9" placeholder="0.00"
+        <input id="price" name="price" type="text" inputmode="decimal" maxlength="12" placeholder="0.00"
                value="<?= e($form['price'] ?? '') ?>"<?= field_attrs($errors, 'price') ?>>
         <?= field_error($errors, 'price') ?>
     </div>

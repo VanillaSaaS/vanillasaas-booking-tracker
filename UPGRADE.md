@@ -51,6 +51,26 @@ A security fix is published on GitHub and emailed to the VanillaSaaS update list
 
 ## Release notes for upgraders
 
+### 1.2.0
+
+Optional. First search your own code for `function asset_url`. If you have one, rename it, or the app stops with a "Cannot redeclare" error. Then replace `app/lib/helpers.php` and `VERSION`. No migration.
+
+Nothing changes until you edit two lines in each layout, shown in the changelog. Replace `helpers.php` before you edit the layouts, on the live site too: they need the new function.
+
+### 1.1.0
+
+Optional. Replace `app/lib/http.php` and `VERSION`, and copy `public/favicon.svg` and `public/favicon.ico` in unless you have your own icon. No migration.
+
+Nothing changes for your visitors until you make the edits in the changelog. They're a few lines in `app/config.php` and the two layouts, and you can take them one at a time. Check your own JavaScript before you turn on `security.trusted_types`: the changelog lists what to search for.
+
+### 1.0.3
+
+Replace `app/lib/helpers.php` and `VERSION`. No migration.
+
+That alone changes nothing visible: the fixes are in files you own (`app.css`, `app.js`, one layout and three page templates). Make those edits by hand from the changelog. They're short, and you can take them one at a time. If you made your own pages with a `.hint` under a field, give the hint an `id` and pass it to `field_attrs()` as the third argument.
+
+Your visitors get the new CSS and JavaScript within a week, when their browser's saved copy expires. To make it immediate, add `?v=2` to the `app.css` and `app.js` addresses in both layouts.
+
 ### 1.0.2
 
 Replace `app/lib/session.php` and `VERSION`. No migration.

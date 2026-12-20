@@ -25,13 +25,23 @@ $appName = (string) config('app.name');
         <base href="<?= e($baseHref) ?>">
     <?php endif; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Dark mode is supported: says so before the CSS arrives, to help avoid a white flash. -->
+    <meta name="color-scheme" content="light dark">
     <meta name="robots" content="noindex">
     <title><?= e($title ?? $appName) ?> · <?= e($appName) ?></title>
-    <link rel="stylesheet" href="assets/css/app.css">
-    <script src="assets/js/app.js" defer></script>
+    <!-- The tab icon. Replace both files in public/ with your own. -->
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <!-- asset_url() adds a version number, so visitors get your changes straight away. -->
+    <link rel="stylesheet" href="<?= e(asset_url('assets/css/app.css')) ?>">
+    <script src="<?= e(asset_url('assets/js/app.js')) ?>" defer></script>
 </head>
 <body class="layout-auth">
-    <a class="skip-link" href="#main">Skip to content</a>
+    <?php if (empty($baseHref)): ?>
+        <!-- Not on error pages: their <base> would send #main to the home page,
+             and there's no menu to skip. -->
+        <a class="skip-link" href="#main">Skip to content</a>
+    <?php endif; ?>
     <?= partial('demo-banner') ?>
 
     <header class="auth-header">

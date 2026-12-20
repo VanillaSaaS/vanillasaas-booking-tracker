@@ -47,14 +47,19 @@ $nav = [
         <base href="<?= e($baseHref) ?>">
     <?php endif; ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Dark mode is supported: says so before the CSS arrives, to help avoid a white flash. -->
+    <meta name="color-scheme" content="light dark">
     <meta name="robots" content="noindex">
     <title><?= e($title ?? 'Dashboard') ?> · <?= e($appName) ?></title>
-    <link rel="stylesheet" href="assets/css/app.css">
-    <script src="assets/js/app.js" defer></script>
+    <!-- The tab icon. Replace both files in public/ with your own. -->
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <!-- asset_url() adds a version number, so visitors get your changes straight away. -->
+    <link rel="stylesheet" href="<?= e(asset_url('assets/css/app.css')) ?>">
+    <script src="<?= e(asset_url('assets/js/app.js')) ?>" defer></script>
 </head>
 <body class="layout-app">
     <a class="skip-link" href="#main">Skip to content</a>
-    <?= partial('demo-banner') ?>
 
     <div class="app-shell">
         <aside class="sidebar">
@@ -86,6 +91,7 @@ $nav = [
         </aside>
 
         <div class="app-main">
+            <?= partial('demo-banner') ?>
             <header class="topbar">
                 <h1 class="topbar-title"><?= e($title ?? '') ?></h1>
                 <?php if ($user): ?>
