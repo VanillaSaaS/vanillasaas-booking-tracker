@@ -93,4 +93,5 @@ Booking Tracker: an example app on Core for a sole trader. Clients, appointments
 - Functions: `app/custom/bookings.php` (clients and appointments, money and date converters).
 - Pages: `public/clients.php`, `client-edit.php`, `appointments.php`, `appointment-edit.php`.
 - Tables: `app-001-bookings.sql`. The next migration is `app-002-...`.
+- Releases: `CHANGELOG-TRACKER.md`. `VERSION` and `CHANGELOG.md` belong to Core.
 - Demo mode: `app/custom/demo.php`, `public/demo-login.php`, `bin/demo-reset.php` and the `demo` block in `app/config.php`. It's off by default and only for running a public demo. Don't build features on it; `README.md` lists how to remove it.

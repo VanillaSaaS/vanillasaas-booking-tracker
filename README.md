@@ -2,7 +2,7 @@
 
 An example app built on VanillaSaaS Core: a booking tracker for someone who works for themselves. Clients, appointments, and a dashboard with three numbers.
 
-Run it with one command. It contains VanillaSaaS Core 1.2.0, so there is nothing else to download.
+Run it with one command. It contains VanillaSaaS Core 1.2.0, so there is nothing else to download. `CHANGELOG-TRACKER.md` lists what changed in each release of this app.
 
 It exists for two reasons: to show what Core looks like with a real feature on top, and to prove that you can add one without editing Core. Read it, run it, or start your own app from it. Core and this example are both free and open source under the MIT licence. `README-CORE.md` is Core's own README, unchanged.
 
@@ -25,7 +25,7 @@ Nothing in `app/lib/` or `app/bootstrap.php` was edited. Everything below is in 
 | Clients and appointments tables                                    | `database/migrations/{sqlite,mysql}/app-001-bookings.sql`                               |
 | Booking functions (queries, validation, money and date converters) | `app/custom/bookings.php`                                                               |
 | Four pages                                                         | `public/clients.php`, `client-edit.php`, `appointments.php`, `appointment-edit.php`     |
-| Templates                                                          | `app/views/pages/` (4 new, dashboard and home rewritten), `app/views/partials/` (3 new) |
+| Templates                                                          | `app/views/pages/` (4 new, dashboard and home rewritten), `app/views/partials/` (4 new) |
 | Sidebar links and icons                                            | `app/views/layouts/app.php`                                                             |
 | Settings: app name, timezone                                       | `app/config.php`                                                                        |
 | A few styles                                                       | section 8 at the end of `public/assets/css/app.css`                                     |
