@@ -413,6 +413,11 @@ textarea[aria-invalid="true"] {
   border-color: color-mix(in srgb, var(--error) 35%, var(--border));
 }
 
+.panel-header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere; /* a long client name with no spaces must not widen the page */
+}
+
 .panel-danger .panel-header h2 { color: var(--error); }
 
 /* Stat cards -------------------------------------------------------------- */
@@ -501,6 +506,7 @@ textarea[aria-invalid="true"] {
 /* Wrap every table in .table-wrap: on a phone the table scrolls sideways
    inside its panel instead of pushing the whole page wider. */
 .table-wrap {
+  position: relative; /* keeps the hidden "Actions" text inside, so it can't widen the page */
   overflow-x: auto;
 }
 
@@ -909,5 +915,8 @@ textarea[aria-invalid="true"] {
 
 .bookings {
   display: grid;
+  /* minmax(0, 1fr) lets a panel be narrower than the table in it, so the table
+     scrolls sideways instead of the whole page. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
 }
