@@ -174,6 +174,26 @@ function base_href(): string
 }
 
 /**
+ * The address of a CSS or JavaScript file in public/, with a version number:
+ *
+ *   asset_url('assets/css/app.css')   →   assets/css/app.css?v=44ffc19452
+ *
+ * Browsers keep these files for a week (see public/.htaccess). The number is
+ * made from the file's contents, so it changes when the file does. To the
+ * browser that's a new address, so visitors get your change straight away.
+ *
+ * A file that isn't found gets its plain address, with no version number.
+ */
+function asset_url(string $path): string
+{
+    $file = APP_ROOT . '/public/' . $path;
+
+    return is_file($file)
+        ? $path . '?v=' . substr(hash_file('sha256', $file), 0, 10)
+        : $path;
+}
+
+/**
  * The address being asked for, relative to the app: "" for the home page,
  * "dashboard.php", "some/unknown/path".
  */
@@ -295,12 +315,19 @@ function field_error(array $errors, string $field): string
     return '<p class="field-error" id="' . e($field) . '-error">' . e($errors[$field]) . '</p>';
 }
 
-/** Accessibility attributes for an input that may have an error. */
-function field_attrs(array $errors, string $field): string
+/**
+ * Accessibility attributes for an input that may have an error.
+ *
+ * If the field has a hint, give its id as the third argument and screen readers
+ * announce it too:  field_attrs($errors, 'password', 'password-hint')
+ */
+function field_attrs(array $errors, string $field, string $hintId = ''): string
 {
-    return empty($errors[$field])
-        ? ''
-        : ' aria-invalid="true" aria-describedby="' . e($field) . '-error"';
+    $invalid = !empty($errors[$field]);
+    $ids     = trim(($invalid ? $field . '-error ' : '') . $hintId);   // the error is read first
+
+    return ($invalid ? ' aria-invalid="true"' : '')
+        . ($ids !== '' ? ' aria-describedby="' . e($ids) . '"' : '');
 }
 
 /** First letter of a name, upper-cased, multibyte-safe ("élodie" → "É"). */

@@ -35,7 +35,7 @@
   --text: #111827;
   --text-muted: #5b6475;
   --border: #e3e6ee;
-  --border-strong: #cfd4df;
+  --border-strong: #7d8698; /* edges of inputs and buttons: at least 3:1 on every background */
 
   /* Feedback colours (each with a soft background) */
   --success: #15803d;
@@ -52,7 +52,9 @@
   --radius-lg: 14px;
   --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
   --shadow: 0 1px 3px rgb(16 24 40 / 0.08), 0 4px 12px rgb(16 24 40 / 0.04);
-  --focus-ring: 0 0 0 3px rgb(79 70 229 / 0.35);
+  /* A gap, then a solid ring, so it stands out even on a button of the same colour.
+     Uses the colours above, so it follows dark mode by itself. */
+  --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--primary);
 
   /* Type */
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -81,7 +83,7 @@
     --text: #e7eaf0;
     --text-muted: #9aa3b5;
     --border: #262d3b;
-    --border-strong: #353e50;
+    --border-strong: #6b7690;
 
     --success: #4ade80;
     --success-soft: rgb(74 222 128 / 0.12);
@@ -93,7 +95,6 @@
 
     --shadow-sm: none;
     --shadow: 0 1px 0 rgb(255 255 255 / 0.03);
-    --focus-ring: 0 0 0 3px rgb(129 140 248 / 0.45);
 
     color-scheme: dark;
   }
@@ -151,7 +152,7 @@ code {
 
 /* Visible focus for keyboard users only (not on mouse click). */
 :focus-visible {
-  outline: none;
+  outline: 2px solid transparent; /* high contrast modes drop shadows, but show this */
   box-shadow: var(--focus-ring);
   border-radius: var(--radius-sm);
 }
@@ -313,7 +314,7 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-  outline: none;
+  outline: 2px solid transparent; /* high contrast modes drop shadows, but show this */
   border-color: var(--primary);
   box-shadow: var(--focus-ring);
 }
@@ -769,7 +770,13 @@ textarea[aria-invalid="true"] {
   min-width: 0;
 }
 
-.topbar-user-name { font-weight: 600; font-size: 0.9rem; }
+.topbar-user-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .topbar-user-email {
   font-size: 0.8rem;
@@ -799,7 +806,11 @@ textarea[aria-invalid="true"] {
 }
 
 .welcome { margin-bottom: 1.5rem; }
-.welcome h2 { font-size: 1.5rem; margin-bottom: 0.2rem; }
+.welcome h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.2rem;
+  overflow-wrap: anywhere; /* a long name with no spaces must not widen the page */
+}
 
 .settings {
   display: grid;
@@ -834,12 +845,22 @@ textarea[aria-invalid="true"] {
     min-width: 0;   /* allow the strip to scroll sideways when it has many items */
     display: flex;
     gap: 0.25rem;
+    padding: 4px; /* room for the focus ring, which overflow would cut off */
     overflow-x: auto;
   }
 
   .nav-link { width: auto; white-space: nowrap; }
   .sidebar-logout { margin: 0 0 0 auto; }
-  .sidebar-logout .nav-link span { display: none; }  /* icon only */
+  /* Icon only, but screen readers still need the words: hide them from view
+     instead of removing them with display: none. */
+  .sidebar-logout .nav-link span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 
   .topbar { padding: 0.9rem 1rem; }
   .topbar-user-text { display: none; }
