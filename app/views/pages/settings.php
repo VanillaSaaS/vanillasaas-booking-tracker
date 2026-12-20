@@ -16,6 +16,9 @@
 $pe = $errors['profile']  ?? [];
 $pw = $errors['password'] ?? [];
 $de = $errors['delete']   ?? [];
+
+// A demo visitor was never shown their password, so leave out what needs it.
+$throwaway = demo_is_throwaway($user);
 ?>
 <div class="settings">
 
@@ -23,7 +26,7 @@ $de = $errors['delete']   ?? [];
     <section class="panel" aria-labelledby="profile-heading">
         <header class="panel-header">
             <h2 id="profile-heading">Profile</h2>
-            <p class="muted">Your name and the email you sign in with.</p>
+            <p class="muted"><?= $throwaway ? 'The name shown on your account.' : 'Your name and the email you sign in with.' ?></p>
         </header>
 
         <form method="post" action="settings.php" class="form panel-body" data-once>
@@ -37,19 +40,23 @@ $de = $errors['delete']   ?? [];
                 <?= field_error($pe, 'name') ?>
             </div>
 
-            <div class="field">
-                <label for="email">Email address</label>
-                <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254"
-                       value="<?= e($old['email'] ?? $user['email']) ?>"<?= field_attrs($pe, 'email') ?>>
-                <?= field_error($pe, 'email') ?>
-            </div>
+            <?php if ($throwaway): ?>
+                <input type="hidden" name="email" value="<?= e($user['email']) ?>">
+            <?php else: ?>
+                <div class="field">
+                    <label for="email">Email address</label>
+                    <input id="email" name="email" type="email" inputmode="email" autocomplete="email" required maxlength="254"
+                           value="<?= e($old['email'] ?? $user['email']) ?>"<?= field_attrs($pe, 'email') ?>>
+                    <?= field_error($pe, 'email') ?>
+                </div>
 
-            <div class="field">
-                <label for="profile_password">Current password <span class="muted">(only needed to change your email)</span></label>
-                <input id="profile_password" name="profile_password" type="password" autocomplete="current-password"
-                       <?= field_attrs($pe, 'profile_password') ?>>
-                <?= field_error($pe, 'profile_password') ?>
-            </div>
+                <div class="field">
+                    <label for="profile_password">Current password <span class="muted">(only needed to change your email)</span></label>
+                    <input id="profile_password" name="profile_password" type="password" autocomplete="current-password"
+                           <?= field_attrs($pe, 'profile_password') ?>>
+                    <?= field_error($pe, 'profile_password') ?>
+                </div>
+            <?php endif; ?>
 
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">Save profile</button>
@@ -57,6 +64,17 @@ $de = $errors['delete']   ?? [];
         </form>
     </section>
 
+    <?php if ($throwaway): ?>
+    <section class="panel" aria-labelledby="demo-heading">
+        <header class="panel-header">
+            <h2 id="demo-heading">Email, password and deleting your account</h2>
+            <p class="muted">
+                This is a demo account with no password you could know, so these settings are left out.
+                To try them, sign out and create an account with a made-up address.
+            </p>
+        </header>
+    </section>
+    <?php else: ?>
     <!-- ===================== Password ===================== -->
     <section class="panel" aria-labelledby="password-heading">
         <header class="panel-header">
@@ -123,4 +141,5 @@ $de = $errors['delete']   ?? [];
             </div>
         </form>
     </section>
+    <?php endif; ?>
 </div>

@@ -36,7 +36,7 @@ The pattern behind it (a table with `user_id`, functions that always filter by i
 
 Change `app.name` in `app/config.php`, then follow the going-live checklist in `README-CORE.md`. Set a real mail driver so password resets are delivered, and leave demo mode off.
 
-You can delete demo mode (next section) if you'll never use it: `app/custom/demo.php` and its `require` line in `app/custom.php`, `public/demo-login.php`, `bin/demo-reset.php`, the two `demo-*` files in `app/views/partials/` and the lines that include them in the layouts, the home page and the sign-in page, the `demo_enabled()` check in `public/forgot-password.php`, the `demo` block in `app/config.php`, and `app/config.demo.example.php`. Left alone, it does nothing.
+You can delete demo mode (next section) if you'll never use it: `app/custom/demo.php` and its `require` line in `app/custom.php`, `public/demo-login.php`, `bin/demo-reset.php`, the two `demo-*` files in `app/views/partials/` and the lines that include them in the layouts, the home page and the sign-in page, the two `demo_enabled()` checks in `public/forgot-password.php`, the `$throwaway` parts of `app/views/pages/settings.php`, the `demo` block in `app/config.php`, and `app/config.demo.example.php`. Left alone, it does nothing.
 
 ## Demo mode (off by default)
 
@@ -51,11 +51,11 @@ With it on, a **Try the demo** button appears and a banner says the visitor is i
 
 A public demo invites three kinds of trouble. Each has one answer in the code.
 
-**Vandalism.** If visitors shared one demo account, anything one person typed would be shown to the next. So each press of **Try the demo** creates a private throwaway account (`visitor-xxxx@demo.invalid`) with its own sample clients and appointments. Nobody sees anyone else's data, and nothing needs locking: visitors can change the password or delete the account and only affect themselves. Ten demo sessions per hour per IP address stops a script filling the database.
+**Vandalism.** If visitors shared one demo account, anything one person typed would be shown to the next. So each press of **Try the demo** creates a private throwaway account (`visitor-xxxx@demo.invalid`) with its own sample clients and appointments. Nobody sees anyone else's data, and nothing needs locking: visitors can change or delete anything in it and only affect themselves. The account's password is random and never shown, so Settings leaves out the parts that need it. Ten demo sessions per hour per IP address stops a script filling the database.
 
-**Spam.** Mail stays on the `log` driver, so the app never sends email. Without this, anyone could use the password-reset form to send messages to strangers from your domain. The reset page says plainly that no email is sent.
+**Spam.** Mail stays on the `log` driver, so the app never sends email. If it's set to anything else, the password-reset form does nothing in demo mode. Without this, anyone could use the password-reset form to send messages to strangers from your domain. The reset page says plainly that no email is sent.
 
-**Clutter and personal data.** `bin/demo-reset.php` deletes every account and everything belonging to it, clears the rate limits, signs everyone out and empties the mail log. Run it nightly. It refuses to run unless demo mode is on, so it can't wipe a real site by mistake.
+**Clutter and personal data.** `bin/demo-reset.php` deletes every account and everything belonging to it, clears the rate limits, signs everyone out and empties the mail log. With SQLite it also rebuilds the database file, so deleted names can't be read from it. Run it nightly. It refuses to run unless demo mode is on, so it can't wipe a real site by mistake.
 
 Normal sign-up stays open in demo mode, because the sign-up flow is part of what's being shown.
 

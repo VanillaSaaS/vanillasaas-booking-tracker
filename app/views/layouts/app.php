@@ -60,7 +60,6 @@ $nav = [
 </head>
 <body class="layout-app">
     <a class="skip-link" href="#main">Skip to content</a>
-    <?= partial('demo-banner') ?>
 
     <div class="app-shell">
         <aside class="sidebar">
@@ -92,6 +91,7 @@ $nav = [
         </aside>
 
         <div class="app-main">
+            <?= partial('demo-banner') ?>
             <header class="topbar">
                 <h1 class="topbar-title"><?= e($title ?? '') ?></h1>
                 <?php if ($user): ?>

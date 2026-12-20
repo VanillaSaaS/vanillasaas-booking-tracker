@@ -41,9 +41,13 @@ if (is_post()) {
         throttle_hit($emailKey, 900);
         throttle_hit($ipKey, 900);
 
-        reset_request($email);
+        // A public demo must never email strangers, so in demo mode this runs only
+        // while mail goes to the log file, whatever else is in the config.
+        if (!demo_enabled() || config('mail.driver') === 'log') {
+            reset_request($email);
+        }
 
-        // Demo mode sends no email (mail.driver is 'log'), so say so rather
+        // Demo mode sends no email, so say so rather
         // than leave a visitor waiting for a message that will never arrive.
         flash('success', demo_enabled()
             ? "On a live site, a reset link would now be emailed to {$email} if it has an account. This demo sends no email."

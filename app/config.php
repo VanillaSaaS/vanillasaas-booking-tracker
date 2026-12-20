@@ -63,8 +63,9 @@ return [
     'demo' => [
         // true → show the demo banner and the "Try the demo" button, and allow
         //        bin/demo-reset.php to wipe the database. See app/custom/demo.php.
-        // KEEP mail.driver ON 'log' WHILE THIS IS TRUE, so the public can't
-        // use the password-reset form to send email to strangers.
+        // Keep mail.driver on 'log' while this is true. With any other driver
+        // the password-reset form does nothing, so the public can't use it to
+        // send email to strangers.
         'enabled' => false,
 
         // Where the demo banner's "VanillaSaaS Core" link goes. '' hides the link.
