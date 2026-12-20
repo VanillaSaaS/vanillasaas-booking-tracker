@@ -32,6 +32,10 @@ const APPOINTMENT_STATUSES = [
 /** Lengths offered in the "Duration" dropdown, in minutes. */
 const APPOINTMENT_DURATIONS = [15, 30, 45, 60, 90, 120, 180];
 
+/** How many rows the two lists on the appointments page show at a time. */
+const UPCOMING_PER_PAGE = 100;
+const HISTORY_PER_PAGE  = 50;
+
 // -----------------------------------------------------------------------------
 // Clients
 // -----------------------------------------------------------------------------
@@ -119,8 +123,20 @@ function appointment_find(int $id, int $userId): ?array
     );
 }
 
-/** Scheduled appointments from now on, soonest first. */
-function appointment_upcoming(int $userId, int $limit = 100): array
+/**
+ * The SQL for "when this appointment ends". SQLite and MySQL add minutes to a
+ * date differently. It's fixed text chosen here, with nothing from a visitor
+ * in it, so it's safe to join into a query.
+ */
+function appointment_ends_sql(): string
+{
+    return config('db.driver') === 'mysql'
+        ? 'DATE_ADD(a.starts_at, INTERVAL a.duration_minutes MINUTE)'
+        : "datetime(a.starts_at, '+' || a.duration_minutes || ' minutes')";
+}
+
+/** Scheduled appointments that haven't ended yet, soonest first. */
+function appointment_upcoming(int $userId, int $limit = UPCOMING_PER_PAGE, int $offset = 0): array
 {
     // LIMIT can't be a ? placeholder on every database, so we cast to int
     // ourselves. (int) guarantees nothing but a number reaches the SQL.
@@ -128,23 +144,23 @@ function appointment_upcoming(int $userId, int $limit = 100): array
         'SELECT a.*, c.name AS client_name
            FROM appointments a
            JOIN clients c ON c.id = a.client_id
-          WHERE a.user_id = ? AND a.status = ? AND a.starts_at >= ?
-          ORDER BY a.starts_at
-          LIMIT ' . (int) $limit,
+          WHERE a.user_id = ? AND a.status = ? AND ' . appointment_ends_sql() . ' > ?
+          ORDER BY a.starts_at, a.id
+          LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset,
         [$userId, 'scheduled', now_utc()]
     );
 }
 
 /** Everything that is finished, cancelled or in the past, newest first. */
-function appointment_history(int $userId, int $limit = 50): array
+function appointment_history(int $userId, int $limit = HISTORY_PER_PAGE, int $offset = 0): array
 {
     return db_all(
         'SELECT a.*, c.name AS client_name
            FROM appointments a
            JOIN clients c ON c.id = a.client_id
-          WHERE a.user_id = ? AND (a.status <> ? OR a.starts_at < ?)
-          ORDER BY a.starts_at DESC
-          LIMIT ' . (int) $limit,
+          WHERE a.user_id = ? AND (a.status <> ? OR ' . appointment_ends_sql() . ' <= ?)
+          ORDER BY a.starts_at DESC, a.id DESC
+          LIMIT ' . (int) $limit . ' OFFSET ' . (int) $offset,
         [$userId, 'scheduled', now_utc()]
     );
 }
@@ -337,6 +353,13 @@ function status_badge(string $status): string
 {
     [$label, $class] = APPOINTMENT_STATUSES[$status] ?? [ucfirst($status), ''];
     return '<span class="badge ' . e($class) . '">' . e($label) . '</span>';
+}
+
+/** Read a page number such as ?history=2. Anything that isn't one means page 1. */
+function page_from_query(string $key): int
+{
+    $page = query($key);
+    return ctype_digit($page) ? max(1, min((int) $page, 100_000)) : 1;
 }
 
 /** Read ?id= as a positive whole number, or stop with a 404. */

@@ -1,7 +1,8 @@
 <?php
 /**
  * app/views/pages/appointments.php — upcoming, history and "book" form.
- * Variables: $clients, $upcoming, $history, $errors, $old
+ * Variables: $clients, $upcoming, $history, $upcomingPager, $historyPager,
+ *            $errors, $old
  */
 ?>
 <div class="bookings">
@@ -17,6 +18,7 @@
             </div>
         <?php else: ?>
             <?= partial('appointment-table', ['rows' => $upcoming, 'showStatus' => false]) ?>
+            <?= partial('pager', $upcomingPager) ?>
         <?php endif; ?>
     </section>
 
@@ -46,6 +48,7 @@
                 <p class="muted">Completed, cancelled and past appointments, newest first.</p>
             </header>
             <?= partial('appointment-table', ['rows' => $history, 'showStatus' => true]) ?>
+            <?= partial('pager', $historyPager) ?>
         </section>
     <?php endif; ?>
 </div>
