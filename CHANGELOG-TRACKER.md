@@ -2,6 +2,32 @@
 
 What changed in this app. `CHANGELOG.md` is the changelog of VanillaSaaS Core, the code it's built on, and `VERSION` holds Core's version.
 
+## 1.1.1 — 2026-12-20
+
+**One fix for some MariaDB servers.** Not a security release.
+
+- **Fixed:** with the server setting `ONLY_FULL_GROUP_BY` on, MariaDB refused the query behind the client list, so the Clients, Appointments and Edit appointment pages showed an error. The setting is off by default in MariaDB, so if those pages work for you, you don't need this update.
+
+**Updating from 1.1.0:** replace `app/custom/bookings.php`. If you've changed that file, make this edit in `client_all()` instead:
+
+```sql
+-- before
+SELECT c.*, COUNT(a.id) AS appointment_count
+           FROM clients c
+           LEFT JOIN appointments a ON a.client_id = c.id
+          WHERE c.user_id = ?
+          GROUP BY c.id
+          ORDER BY LOWER(c.name), c.name
+-- after
+SELECT c.*,
+                (SELECT COUNT(*) FROM appointments a WHERE a.client_id = c.id) AS appointment_count
+           FROM clients c
+          WHERE c.user_id = ?
+          ORDER BY LOWER(c.name), c.name
+```
+
+**Files:** `app/custom/bookings.php`. **Database:** no change. `VERSION` still says 1.2.0, because it holds Core's number.
+
 ## 1.1.0 — 2026-12-20
 
 **Check this first if you put a copy online.** In 1.0.0, `app/config.local.example.php` was the settings file for a public demo, but the going-live steps tell you to copy it. Open `app/config.local.php` on your live site. If it says `'demo' => ['enabled' => true]` and the site has real users:
