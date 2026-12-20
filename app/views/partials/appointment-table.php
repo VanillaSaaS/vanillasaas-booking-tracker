@@ -22,7 +22,7 @@
         <tbody>
             <?php foreach ($rows as $row): ?>
                 <tr>
-                    <td><?= e(format_date($row['starts_at'], 'D j M, H:i')) ?></td>
+                    <td><?= e(appointment_when($row['starts_at'])) ?></td>
                     <td><?= e($row['client_name']) ?></td>
                     <td><?= e($row['service']) ?></td>
                     <td><?= e(duration_label((int) $row['duration_minutes'])) ?></td>
