@@ -43,15 +43,16 @@ const HISTORY_PER_PAGE  = 50;
 /**
  * Every client of this user, A–Z, with how many appointments each has.
  * LOWER() because SQLite would otherwise put every capital before "a".
+ * The count is its own small query, not a GROUP BY, because MariaDB servers
+ * with the ONLY_FULL_GROUP_BY setting refuse "c.*" in a grouped query.
  */
 function client_all(int $userId): array
 {
     return db_all(
-        'SELECT c.*, COUNT(a.id) AS appointment_count
+        'SELECT c.*,
+                (SELECT COUNT(*) FROM appointments a WHERE a.client_id = c.id) AS appointment_count
            FROM clients c
-           LEFT JOIN appointments a ON a.client_id = c.id
           WHERE c.user_id = ?
-          GROUP BY c.id
           ORDER BY LOWER(c.name), c.name',
         [$userId]
     );
