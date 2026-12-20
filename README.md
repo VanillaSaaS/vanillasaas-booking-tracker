@@ -34,9 +34,9 @@ The pattern behind it (a table with `user_id`, functions that always filter by i
 
 ## Starting your own app from it
 
-Change `app.name` in `app/config.php`, then follow the going-live checklist in `README-CORE.md`. Set a real mail driver so password resets are delivered.
+Change `app.name` in `app/config.php`, then follow the going-live checklist in `README-CORE.md`. Set a real mail driver so password resets are delivered, and leave demo mode off.
 
-You can delete demo mode (next section) if you'll never use it: `app/custom/demo.php` and its `require` line in `app/custom.php`, `public/demo-login.php`, `bin/demo-reset.php`, the two `demo-*` files in `app/views/partials/` and the lines that include them in the layouts, the home page and the sign-in page, the `demo_enabled()` check in `public/forgot-password.php`, and the `demo` block in `app/config.php`. Left alone, it does nothing.
+You can delete demo mode (next section) if you'll never use it: `app/custom/demo.php` and its `require` line in `app/custom.php`, `public/demo-login.php`, `bin/demo-reset.php`, the two `demo-*` files in `app/views/partials/` and the lines that include them in the layouts, the home page and the sign-in page, the `demo_enabled()` check in `public/forgot-password.php`, the `demo` block in `app/config.php`, and `app/config.demo.example.php`. Left alone, it does nothing.
 
 ## Demo mode (off by default)
 
@@ -67,7 +67,7 @@ For showing your own app to a prospective client, or running a demo like the one
 
 1. **Create the subdomain** (for example `demo.your-domain.com`) and set its document root to this project's `public` folder. If the host won't let you choose, upload the whole project into the subdomain's folder; the root `.htaccess` routes requests into `public`.
 2. **Upload everything** except `storage/database/*`, `storage/logs/*` and `storage/sessions/*`.
-3. **Create `app/config.local.php`** from `app/config.local.example.php`. It turns demo mode on and keeps mail on `log`; set `url` to the demo's address.
+3. **Create `app/config.local.php`** from `app/config.demo.example.php` (not `config.local.example.php`, which is for a real site). It turns demo mode on and keeps mail on `log`; set `url` to the demo's address.
 4. **Turn on HTTPS** for the subdomain (free with Let's Encrypt on most hosts).
 5. **Make `storage/` writable** by the web server. SQLite creates its database there on the first visit. There is no database to set up.
 6. **Schedule the wipe.** cPanel → Cron Jobs, once a day:
